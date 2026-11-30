@@ -8,7 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Table('lesson_progress')]
-#[Fillable(['course_enrollment_id', 'lesson_id', 'watched_seconds', 'last_position_seconds', 'maximum_position_seconds', 'completion_percentage', 'started_at', 'completed_at'])]
+#[Fillable([
+    'course_enrollment_id',
+    'lesson_id',
+    'watched_seconds',
+    'last_position_seconds',
+    'maximum_position_seconds',
+    'completion_percentage',
+    'started_at',
+    'completed_at',
+    'last_accessed_at',
+    'required_watch_seconds',
+    'completion_method',
+])]
 class LessonProgress extends Model
 {
     /**
@@ -22,6 +34,7 @@ class LessonProgress extends Model
             'completion_percentage' => 'decimal:2',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'last_accessed_at' => 'datetime',
         ];
     }
 

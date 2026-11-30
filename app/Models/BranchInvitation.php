@@ -3,11 +3,29 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['institution_id', 'branch_id', 'created_by', 'token_hash', 'label', 'max_uses', 'used_count', 'expires_at', 'revoked_at'])]
+#[Fillable([
+    'institution_id',
+    'branch_id',
+    'created_by',
+    'token_hash',
+    'label',
+    'max_uses',
+    'used_count',
+    'expires_at',
+    'revoked_at',
+    'email',
+    'phone',
+    'invitation_type',
+    'status',
+    'accepted_at',
+    'default_role_id',
+])]
+#[Hidden(['token_hash'])]
 class BranchInvitation extends Model
 {
     /**
@@ -20,6 +38,7 @@ class BranchInvitation extends Model
         return [
             'expires_at' => 'datetime',
             'revoked_at' => 'datetime',
+            'accepted_at' => 'datetime',
         ];
     }
 
@@ -41,5 +60,15 @@ class BranchInvitation extends Model
     public function uses(): HasMany
     {
         return $this->hasMany(BranchInvitationUse::class);
+    }
+
+    public function defaultRole(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'default_role_id');
+    }
+
+    public function accessLogs(): HasMany
+    {
+        return $this->hasMany(StaffAccessLog::class);
     }
 }

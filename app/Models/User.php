@@ -8,11 +8,27 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'status', 'last_login_at'])]
+#[Fillable([
+    'name',
+    'email',
+    'phone',
+    'password',
+    'status',
+    'last_login_at',
+    'username',
+    'avatar_path',
+    'preferred_language',
+    'timezone',
+    'last_seen_at',
+    'account_locked_until',
+    'must_change_password',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,6 +46,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            'last_seen_at' => 'datetime',
+            'account_locked_until' => 'datetime',
+            'must_change_password' => 'boolean',
         ];
     }
 
@@ -56,5 +75,40 @@ class User extends Authenticatable
     public function createdInvitations(): HasMany
     {
         return $this->hasMany(BranchInvitation::class, 'created_by');
+    }
+
+    public function staffProfile(): HasOne
+    {
+        return $this->hasOne(StaffProfile::class);
+    }
+
+    public function courseAssignmentsReceived(): HasMany
+    {
+        return $this->hasMany(CourseAssignment::class, 'assigned_to_user_id');
+    }
+
+    public function courseAssignmentsCreated(): HasMany
+    {
+        return $this->hasMany(CourseAssignment::class, 'assigned_by');
+    }
+
+    public function accessLogs(): HasMany
+    {
+        return $this->hasMany(StaffAccessLog::class);
+    }
+
+    public function learningLinksCreated(): HasMany
+    {
+        return $this->hasMany(BranchLearningLink::class, 'created_by');
+    }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    public function assessmentAttempts(): HasManyThrough
+    {
+        return $this->hasManyThrough(AssessmentAttempt::class, CourseEnrollment::class);
     }
 }

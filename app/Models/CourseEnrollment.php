@@ -8,7 +8,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['institution_id', 'branch_id', 'course_id', 'user_id', 'assigned_by', 'status', 'enrolled_at', 'due_at', 'completed_at'])]
+#[Fillable([
+    'institution_id',
+    'branch_id',
+    'course_id',
+    'user_id',
+    'assigned_by',
+    'status',
+    'enrolled_at',
+    'due_at',
+    'completed_at',
+    'course_assignment_id',
+    'started_at',
+    'last_accessed_at',
+    'progress_percentage',
+    'completion_eligible_at',
+])]
 class CourseEnrollment extends Model
 {
     /**
@@ -22,6 +37,10 @@ class CourseEnrollment extends Model
             'enrolled_at' => 'datetime',
             'due_at' => 'datetime',
             'completed_at' => 'datetime',
+            'started_at' => 'datetime',
+            'last_accessed_at' => 'datetime',
+            'completion_eligible_at' => 'datetime',
+            'progress_percentage' => 'decimal:2',
         ];
     }
 
@@ -58,5 +77,15 @@ class CourseEnrollment extends Model
     public function certificate(): HasOne
     {
         return $this->hasOne(Certificate::class);
+    }
+
+    public function assignment(): BelongsTo
+    {
+        return $this->belongsTo(CourseAssignment::class, 'course_assignment_id');
+    }
+
+    public function enrolledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_by');
     }
 }

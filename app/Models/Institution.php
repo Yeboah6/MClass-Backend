@@ -8,7 +8,29 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'slug', 'institution_type', 'registration_number', 'email', 'phone', 'website', 'logo_path', 'status', 'settings'])]
+#[Fillable([
+    'name',
+    'slug',
+    'institution_type',
+    'registration_number',
+    'email',
+    'phone',
+    'website',
+    'logo_path',
+    'status',
+    'settings',
+    'legal_name',
+    'country',
+    'region',
+    'city',
+    'address',
+    'contact_person',
+    'contact_person_email',
+    'contact_person_phone',
+    'timezone',
+    'onboarding_status',
+    'activated_at',
+])]
 class Institution extends Model
 {
     use SoftDeletes;
@@ -22,6 +44,7 @@ class Institution extends Model
     {
         return [
             'settings' => 'array',
+            'activated_at' => 'datetime',
         ];
     }
 
@@ -38,5 +61,30 @@ class Institution extends Model
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class);
+    }
+
+    public function staffProfiles(): HasMany
+    {
+        return $this->hasMany(StaffProfile::class);
+    }
+
+    public function courseAssignments(): HasMany
+    {
+        return $this->hasMany(CourseAssignment::class);
+    }
+
+    public function learningLinks(): HasMany
+    {
+        return $this->hasMany(BranchLearningLink::class);
+    }
+
+    public function accessLogs(): HasMany
+    {
+        return $this->hasMany(StaffAccessLog::class);
+    }
+
+    public function roles(): HasMany
+    {
+        return $this->hasMany(Role::class);
     }
 }

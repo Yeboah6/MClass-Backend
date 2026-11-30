@@ -7,7 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['assessment_id', 'question_text', 'question_type', 'marks', 'sort_order', 'explanation'])]
+#[Fillable([
+    'assessment_id',
+    'question_text',
+    'question_type',
+    'marks',
+    'sort_order',
+    'explanation',
+    'question_code',
+    'media_path',
+    'difficulty_level',
+    'is_required',
+])]
 class AssessmentQuestion extends Model
 {
     /**
@@ -19,6 +30,7 @@ class AssessmentQuestion extends Model
     {
         return [
             'marks' => 'decimal:2',
+            'is_required' => 'boolean',
         ];
     }
 
@@ -30,5 +42,10 @@ class AssessmentQuestion extends Model
     public function options(): HasMany
     {
         return $this->hasMany(AssessmentOption::class);
+    }
+
+    public function answers(): HasMany
+    {
+        return $this->hasMany(AssessmentAnswer::class);
     }
 }
