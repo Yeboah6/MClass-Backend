@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Tenancy\TenantContext;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -110,5 +111,20 @@ class User extends Authenticatable
     public function assessmentAttempts(): HasManyThrough
     {
         return $this->hasManyThrough(AssessmentAttempt::class, CourseEnrollment::class);
+    }
+
+    public function tenantContext(): TenantContext
+    {
+        return TenantContext::for($this);
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return $this->tenantContext()->hasPermission($permission);
+    }
+
+    public function isPlatformWide(): bool
+    {
+        return $this->tenantContext()->isPlatformWide();
     }
 }

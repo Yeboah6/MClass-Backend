@@ -1,58 +1,87 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MCLASS Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+MCLASS is a Laravel REST API for a separate ReactJS single-page application.
 
-## About Laravel
+## Technology stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.5
+- Laravel 13
+- MySQL
+- Laravel Sanctum
+- Pest
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Install dependencies:
 
-## Learning Laravel
+   ```powershell
+   composer install
+   npm install
+   ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+2. Create the local environment file:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```powershell
+   copy .env.example .env
+   php artisan key:generate
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+3. Configure MySQL in `.env`, then run:
 
-## Agentic Development
+   ```powershell
+   php artisan migrate
+   php artisan db:seed
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+4. Start the backend:
 
-```bash
-composer require laravel/boost --dev
+   ```powershell
+   php artisan serve
+   ```
 
-php artisan boost:install
+## Environment configuration
+
+Set `APP_URL`, `FRONTEND_URL`, MySQL credentials, `SANCTUM_STATEFUL_DOMAINS`,
+`CORS_ALLOWED_ORIGINS`, and session cookie settings in `.env`.
+
+Production deployments must use HTTPS and set `SESSION_SECURE_COOKIE=true`.
+Cross-site cookie deployments may require `SESSION_SAME_SITE=none`.
+Do not commit `.env` or credentials.
+
+## API architecture
+
+Application endpoints use `/api/v1`. The current foundation exposes:
+
+- `GET /api/v1/health`
+- `GET /api/v1/user`
+
+The `/api/v1/user` endpoint requires the Sanctum web session.
+
+## Authentication
+
+The backend prepares Sanctum for a separate React SPA using cookies and CSRF.
+The React client requests `/sanctum/csrf-cookie`, submits credentials to the
+backend, and sends authenticated requests with cookies. Login and logout
+implementation is reserved for Phase 2.
+
+## Tenant isolation
+
+Tenant access uses existing institution, branch, role, permission, and user
+pivot records. Policies and `institution.access` / `branch.access` middleware
+must validate tenant ownership; frontend restrictions are not authorization.
+
+## Testing
+
+```powershell
+php artisan test --compact
+php artisan test --compact tests/Feature/Api/V1/FoundationTest.php
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Development commands
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+php artisan route:list
+php artisan migrate:status
+php artisan config:clear
+vendor/bin/pint --dirty --format agent
+```
