@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\EnsureBranchAccess;
 use App\Http\Middleware\EnsureInstitutionAccess;
+use App\Http\Middleware\EnsurePermission;
 use App\Support\Api\ApiResponse;
+use App\Support\Audit\AuditLogger;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -27,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'institution.access' => EnsureInstitutionAccess::class,
             'branch.access' => EnsureBranchAccess::class,
+            'permission' => EnsurePermission::class,
         ]);
 
         $middleware->redirectGuestsTo(
@@ -52,6 +55,13 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($exception instanceof AuthorizationException) {
+                app(AuditLogger::class)->log(
+                    action: 'auth.authorization.denied',
+                    actor: $request->user(),
+                    request: $request,
+                    severity: 'warning',
+                );
+
                 return ApiResponse::error('You are not authorized to perform this action.', 403);
             }
 

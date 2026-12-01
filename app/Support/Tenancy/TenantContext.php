@@ -27,7 +27,33 @@ class TenantContext
 
     public function hasPermission(string $permission): bool
     {
-        return $this->user->roles()
+        $institutionId = session('mclass.active_institution_id');
+        $branchId = session('mclass.active_branch_id');
+
+        $roles = $this->user->roles()
+            ->where(fn ($query) => $query
+                ->where(fn ($platform) => $platform
+                    ->where('roles.scope', 'platform')
+                    ->whereNull('user_role.institution_id')
+                    ->whereNull('user_role.branch_id'))
+                ->orWhere(function ($institution) use ($institutionId): void {
+                    $institution->where('roles.scope', 'institution');
+                    if (is_numeric($institutionId)) {
+                        $institution->where('user_role.institution_id', (int) $institutionId);
+                    } else {
+                        $institution->whereNotNull('user_role.institution_id');
+                    }
+                })
+                ->orWhere(function ($branch) use ($branchId): void {
+                    $branch->where('roles.scope', 'branch');
+                    if (is_numeric($branchId)) {
+                        $branch->where('user_role.branch_id', (int) $branchId);
+                    } else {
+                        $branch->whereNotNull('user_role.branch_id');
+                    }
+                }));
+
+        return $roles
             ->whereHas('permissions', fn ($query) => $query
                 ->where('slug', $permission)
                 ->where('is_active', true))

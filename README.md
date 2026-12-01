@@ -50,19 +50,17 @@ Do not commit `.env` or credentials.
 
 ## API architecture
 
-Application endpoints use `/api/v1`. The current foundation exposes:
-
-- `GET /api/v1/health`
-- `GET /api/v1/user`
-
-The `/api/v1/user` endpoint requires the Sanctum web session.
+Application endpoints use `/api/v1`. Authentication and access-control
+endpoints are documented in `docs/`. Phase 2 includes login/logout, password
+workflows, email verification, users, profiles, roles, permissions, and
+institution/branch context selection.
 
 ## Authentication
 
-The backend prepares Sanctum for a separate React SPA using cookies and CSRF.
-The React client requests `/sanctum/csrf-cookie`, submits credentials to the
-backend, and sends authenticated requests with cookies. Login and logout
-implementation is reserved for Phase 2.
+The backend uses Sanctum for a separate React SPA using cookies and CSRF.
+The React client requests `/sanctum/csrf-cookie`, logs in through
+`POST /api/v1/auth/login`, and sends credentialed requests with cookies.
+Do not store session tokens or passwords in browser storage.
 
 ## Tenant isolation
 
