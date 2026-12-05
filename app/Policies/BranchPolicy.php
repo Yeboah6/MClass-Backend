@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Branch;
+use App\Models\Institution;
 use App\Models\User;
 
 class BranchPolicy
@@ -13,8 +14,8 @@ class BranchPolicy
     public function viewAny(User $user): bool
     {
         return $user->isPlatformWide()
-            || $user->tenantContext()->hasBranchMembership()
-            || $user->hasPermission('branches.view');
+            || ($user->tenantContext()->hasBranchMembership()
+                && $user->hasPermission('branches.view'));
     }
 
     /**
@@ -22,16 +23,24 @@ class BranchPolicy
      */
     public function view(User $user, Branch $branch): bool
     {
-        return $user->tenantContext()->canAccessBranch($branch->getKey())
-            || $user->hasPermission('branches.view');
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessBranch($branch->getKey())
+                && $user->hasPermission('branches.view'));
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user, ?Institution $institution = null): bool
     {
-        return $user->hasPermission('branches.create');
+        if ($institution !== null &&
+            ! $user->isPlatformWide() &&
+            ! $user->tenantContext()->canAccessInstitution($institution->getKey())) {
+            return false;
+        }
+
+        return $user->isPlatformWide()
+            || ($user->hasPermission('branches.create') || $user->hasPermission('branches.manage'));
     }
 
     /**
@@ -39,9 +48,31 @@ class BranchPolicy
      */
     public function update(User $user, Branch $branch): bool
     {
-        return ($user->tenantContext()->canAccessBranch($branch->getKey())
-            && $user->hasPermission('branches.update'))
-            || $user->hasPermission('branches.update-all');
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessBranch($branch->getKey())
+                && ($user->hasPermission('branches.update') || $user->hasPermission('branches.manage')));
+    }
+
+    public function updateStatus(User $user, Branch $branch): bool
+    {
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessBranch($branch->getKey())
+                && ($user->hasPermission('branches.manage') || $user->hasPermission('branches.update')));
+    }
+
+    public function viewMembers(User $user, Branch $branch): bool
+    {
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessBranch($branch->getKey())
+                && $user->hasPermission('branch_members.manage'));
+    }
+
+    public function manageMembers(User $user, Branch $branch): bool
+    {
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessBranch($branch->getKey())
+                && ($user->hasPermission('branch_members.manage')
+                    || $user->hasPermission('branches.manage')));
     }
 
     /**
@@ -49,9 +80,9 @@ class BranchPolicy
      */
     public function delete(User $user, Branch $branch): bool
     {
-        return ($user->tenantContext()->canAccessBranch($branch->getKey())
-            && $user->hasPermission('branches.delete'))
-            || $user->hasPermission('branches.delete-all');
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessBranch($branch->getKey())
+                && $user->hasPermission('branches.manage'));
     }
 
     /**

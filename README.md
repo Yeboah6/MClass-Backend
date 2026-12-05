@@ -75,6 +75,12 @@ php artisan test --compact
 php artisan test --compact tests/Feature/Api/V1/FoundationTest.php
 ```
 
+Phase 3 institution, branch, staff, membership, and transfer tests are in:
+
+```text
+tests/Feature/Api/V1/
+```
+
 ## Development commands
 
 ```powershell

@@ -13,8 +13,8 @@ class InstitutionPolicy
     public function viewAny(User $user): bool
     {
         return $user->isPlatformWide()
-            || $user->tenantContext()->hasInstitutionMembership()
-            || $user->hasPermission('institutions.view');
+            || ($user->tenantContext()->hasInstitutionMembership()
+                && $user->hasPermission('institutions.view'));
     }
 
     /**
@@ -22,8 +22,9 @@ class InstitutionPolicy
      */
     public function view(User $user, Institution $institution): bool
     {
-        return $user->tenantContext()->canAccessInstitution($institution->getKey())
-            || $user->hasPermission('institutions.view');
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessInstitution($institution->getKey())
+                && $user->hasPermission('institutions.view'));
     }
 
     /**
@@ -31,7 +32,7 @@ class InstitutionPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermission('institutions.create');
+        return $user->isPlatformWide();
     }
 
     /**
@@ -39,9 +40,31 @@ class InstitutionPolicy
      */
     public function update(User $user, Institution $institution): bool
     {
-        return ($user->tenantContext()->canAccessInstitution($institution->getKey())
-            && $user->hasPermission('institutions.update'))
-            || $user->hasPermission('institutions.update-all');
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessInstitution($institution->getKey())
+                && $user->hasPermission('institutions.update'));
+    }
+
+    public function updateStatus(User $user, Institution $institution): bool
+    {
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessInstitution($institution->getKey())
+                && $user->hasPermission('institutions.suspend'));
+    }
+
+    public function viewMembers(User $user, Institution $institution): bool
+    {
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessInstitution($institution->getKey())
+                && $user->hasPermission('institution_members.manage'));
+    }
+
+    public function manageMembers(User $user, Institution $institution): bool
+    {
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessInstitution($institution->getKey())
+                && ($user->hasPermission('institution_members.manage')
+                    || $user->hasPermission('institutions.manage')));
     }
 
     /**
@@ -49,9 +72,9 @@ class InstitutionPolicy
      */
     public function delete(User $user, Institution $institution): bool
     {
-        return ($user->tenantContext()->canAccessInstitution($institution->getKey())
-            && $user->hasPermission('institutions.delete'))
-            || $user->hasPermission('institutions.delete-all');
+        return $user->isPlatformWide()
+            || ($user->tenantContext()->canAccessInstitution($institution->getKey())
+                && $user->hasPermission('institutions.manage'));
     }
 
     /**

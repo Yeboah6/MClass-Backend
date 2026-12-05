@@ -16,6 +16,13 @@ class StaffProfileResource extends JsonResource
     {
         return [
             'id' => $this->getKey(),
+            'user_id' => $this->user_id,
+            'user' => $this->relationLoaded('user') && $this->user ? [
+                'id' => $this->user->getKey(),
+                'name' => $this->user->name,
+                'email' => $this->user->email,
+                'username' => $this->user->username,
+            ] : null,
             'institution_id' => $this->institution_id,
             'branch_id' => $this->branch_id,
             'employee_number' => $this->employee_number,
@@ -24,10 +31,12 @@ class StaffProfileResource extends JsonResource
             'employment_type' => $this->employment_type,
             'employment_status' => $this->employment_status,
             'date_of_employment' => $this->date_of_employment,
+            'date_of_birth' => $this->date_of_birth,
             'gender' => $this->gender,
             'phone' => $this->phone,
             'address' => $this->address,
             'profile_photo_path' => $this->profile_photo_path,
+            'additional_information' => $this->additional_information,
         ];
     }
 }

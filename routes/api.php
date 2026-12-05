@@ -2,6 +2,12 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\InstitutionController;
+use App\Http\Controllers\Api\V1\InstitutionMembershipController;
+use App\Http\Controllers\Api\V1\BranchController;
+use App\Http\Controllers\Api\V1\BranchMembershipController;
+use App\Http\Controllers\Api\V1\StaffProfileController;
+use App\Http\Controllers\Api\V1\StaffTransferController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -64,7 +70,38 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/permissions/{permission}', [PermissionController::class, 'show']);
     });
     // Institutions domain
+    Route::middleware(['auth:sanctum', StartSession::class])->group(function (): void {
+        Route::get('/institutions', [InstitutionController::class, 'index']);
+        Route::post('/institutions', [InstitutionController::class, 'store']);
+        Route::get('/institutions/{institution}', [InstitutionController::class, 'show']);
+        Route::put('/institutions/{institution}', [InstitutionController::class, 'update']);
+        Route::patch('/institutions/{institution}/status', [InstitutionController::class, 'updateStatus']);
+        Route::get('/institutions/{institution}/branches', [InstitutionController::class, 'branches']);
+        Route::post('/institutions/{institution}/logo', [InstitutionController::class, 'logo']);
+        Route::delete('/institutions/{institution}/logo', [InstitutionController::class, 'removeLogo']);
+        Route::get('/institutions/{institution}/members', [InstitutionMembershipController::class, 'index']);
+        Route::post('/institutions/{institution}/members', [InstitutionMembershipController::class, 'store']);
+        Route::put('/institutions/{institution}/members/{user}', [InstitutionMembershipController::class, 'update']);
+        Route::delete('/institutions/{institution}/members/{user}', [InstitutionMembershipController::class, 'destroy']);
+
     // Branches domain
+        Route::get('/branches', [BranchController::class, 'index']);
+        Route::post('/branches', [BranchController::class, 'store']);
+        Route::get('/branches/{branch}', [BranchController::class, 'show']);
+        Route::put('/branches/{branch}', [BranchController::class, 'update']);
+        Route::patch('/branches/{branch}/status', [BranchController::class, 'updateStatus']);
+        Route::get('/branches/{branch}/staff', [BranchController::class, 'staff']);
+        Route::get('/branches/{branch}/members', [BranchMembershipController::class, 'index']);
+        Route::post('/branches/{branch}/members', [BranchMembershipController::class, 'store']);
+        Route::delete('/branches/{branch}/members/{user}', [BranchMembershipController::class, 'destroy']);
+        Route::get('/staff', [StaffProfileController::class, 'index']);
+        Route::post('/staff', [StaffProfileController::class, 'store']);
+        Route::get('/staff/{staff}', [StaffProfileController::class, 'show']);
+        Route::put('/staff/{staff}', [StaffProfileController::class, 'update']);
+        Route::patch('/staff/{staff}/status', [StaffProfileController::class, 'updateStatus']);
+        Route::get('/staff/{staff}/memberships', [StaffProfileController::class, 'memberships']);
+        Route::post('/staff/{staff}/transfers', [StaffTransferController::class, 'store']);
+    });
     // Users and staff domain
     // Roles and permissions domain
     // Courses, modules, lessons, and learning materials domain
